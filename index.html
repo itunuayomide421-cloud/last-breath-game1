@@ -1,137 +1,387 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LAST BREATH</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LAST BREATH | Extreme Survival</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#08090c;color:white;font-family:Arial;text-align:center;overflow:hidden}
-#game{height:100dvh;position:relative;overflow:hidden;background:radial-gradient(circle,#252b30,#050608 75%)}
-header{padding:12px;background:#000a;display:flex;justify-content:space-around;font-size:13px}
-#scene{position:absolute;inset:65px 0 100px;display:flex;align-items:center;justify-content:center;flex-direction:column}
-#monster{font-size:100px;filter:drop-shadow(0 0 20px red);transition:transform .2s}
-#message{color:#ff6262;font-size:14px;padding:10px}
-#controls{position:absolute;bottom:10px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
-button{background:#171d23;color:white;border:1px solid #a33;border-radius:12px;padding:17px 5px;font-size:14px;font-weight:bold}
-button:active{background:#822}
-#start{position:absolute;inset:0;background:#050608;z-index:5;display:flex;justify-content:center;align-items:center;flex-direction:column;padding:25px}
-h1{font-size:42px;color:#e22;text-shadow:0 0 20px red;letter-spacing:5px}
-.small{color:#aaa;line-height:1.6}
-#end{display:none;position:absolute;inset:0;background:#050608;z-index:4;align-items:center;justify-content:center;flex-direction:column}
+body{margin:0;background:#030507;color:white;font-family:Arial,sans-serif;overflow:hidden;touch-action:none}
+#game{position:relative;width:100vw;height:100dvh;background:#050608}
+canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;top:0;left:0;width:100%;padding:12px;display:flex;justify-content:space-around;background:#000b;font-size:12px;z-index:2}
+.stat{color:#aaa}
+.stat b{color:white;font-size:16px}
+#notice{position:absolute;top:65px;left:0;width:100%;text-align:center;color:#ff5555;font-weight:bold;text-shadow:0 0 8px red;font-size:13px;pointer-events:none}
+#controls{position:absolute;bottom:12px;left:0;width:100%;display:flex;justify-content:space-between;align-items:end;padding:10px;z-index:3}
+.pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}
+.actions{display:flex;flex-direction:column;gap:7px}
+button{background:#111c22dd;color:white;border:1px solid #8c3535;border-radius:10px;padding:13px 8px;font-size:12px;font-weight:bold;min-width:60px}
+button:active{background:#a11}
+.pad button{height:45px;min-width:0;font-size:17px}
+#start,#ending{position:absolute;inset:0;z-index:5;background:radial-gradient(circle,#252525,#020304 75%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:25px}
+#ending{display:none}
+h1{font-size:clamp(35px,9vw,65px);letter-spacing:7px;color:#e31b1b;text-shadow:0 0 25px red;margin:8px}
+.subtitle{color:#aaa;line-height:1.7;max-width:360px;font-size:13px}
+.primary{background:#941111;padding:18px 35px;font-size:15px;margin:18px;border:1px solid #f55}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#ffffff99;pointer-events:none}
+#tip{position:absolute;bottom:115px;left:0;width:100%;text-align:center;color:#ddd;font-size:11px;pointer-events:none}
+@media(min-width:800px){#controls{padding:20px}.pad{grid-template-columns:repeat(3,60px)}.pad button{height:55px}}
 </style>
 </head>
 <body>
 <div id="game">
-<header>
-<span>❤️ <b id="health">100</b></span>
-<span>🔦 <b id="battery">100</b>%</span>
-<span>🗝️ <b id="keys">0</b>/3</span>
-</header>
-<div id="scene">
-<div id="monster">👁️</div>
-<h2 id="distance">SOMETHING IS WATCHING...</h2>
-<div id="message">Find 3 keys. Escape before it finds you.</div>
+<canvas id="screen"></canvas>
+
+<div id="hud">
+<div class="stat">❤️ <b id="health">100</b></div>
+<div class="stat">🔦 <b id="battery">100%</b></div>
+<div class="stat">🗝️ <b id="keys">0/3</b></div>
+<div class="stat">DANGER <b id="danger">LOW</b></div>
 </div>
+
+<div id="notice">SOMETHING IS HUNTING YOU</div>
+<div id="crosshair">+</div>
+<div id="tip">FIND 3 KEYS • ESCAPE THE HOSPITAL</div>
+
 <div id="controls">
-<button onclick="move()">🏃 MOVE</button>
-<button onclick="hide()">🫥 HIDE</button>
-<button onclick="flash()">🔦 FLASH</button>
-<button onclick="search()">🔍 SEARCH</button>
-<button onclick="breathe()">🫁 BREATHE</button>
-<button onclick="runAway()">⚡ RUN!</button>
+<div class="pad">
+<button></button>
+<button id="forward">▲</button>
+<button></button>
+<button id="left">◀</button>
+<button id="backward">▼</button>
+<button id="right">▶</button>
 </div>
+<div class="actions">
+<button id="flash">🔦 LIGHT</button>
+<button id="hide">🫥 HIDE</button>
+<button id="run">⚡ SPRINT</button>
+<button id="interact">🔑 TAKE / OPEN</button>
+</div>
+</div>
+
 <div id="start">
 <h1>LAST BREATH</h1>
-<p class="small">THE DARKNESS IS HUNGRY.<br>THREE KEYS. ONE EXIT. NO SECOND CHANCE.</p>
-<button onclick="startGame()" style="background:#9b1010;padding:18px 45px">ENTER THE NIGHT</button>
-<p class="small">Use your flashlight wisely. Find the keys. Survive.</p>
+<p style="color:#ed3333;letter-spacing:4px">EXTREME SURVIVAL</p>
+<p class="subtitle">You woke up inside an abandoned hospital.<br>Something is moving in the darkness.<br><br>Find three keys. Unlock the exit. Survive.</p>
+<button class="primary" id="begin">ENTER THE NIGHT</button>
+<p class="subtitle">WARNING: THE CREATURE IS HUNTING YOU.</p>
 </div>
-<div id="end">
-<h1 id="result">YOU DIED</h1>
-<p id="endingText"></p>
-<button onclick="location.reload()">PLAY AGAIN</button>
+
+<div id="ending">
+<h1 id="endTitle">YOU DIED</h1>
+<p class="subtitle" id="endText"></p>
+<button class="primary" onclick="location.reload()">PLAY AGAIN</button>
 </div>
 </div>
+
 <script>
-let hp=100,battery=100,keys=0,threat=15,active=false,hidden=false,steps=0;
-let timer;
-function update(){
-health.textContent=hp;
-document.getElementById('battery').textContent=battery;
-document.getElementById('keys').textContent=keys;
-distance.textContent="DANGER LEVEL: "+Math.round(threat)+"%";
+(()=>{
+const canvas=document.getElementById('screen');
+const ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+
+let W=0,H=0;
+function resize(){
+W=canvas.width=innerWidth;
+H=canvas.height=innerHeight;
 }
-function startGame(){
-document.getElementById('start').style.display='none';
-active=true;
-timer=setInterval(()=>{
-if(!active)return;
-battery=Math.max(0,battery-1);
-if(!hidden)threat+=Math.random()*2;
-if(hidden)threat=Math.max(5,threat-2);
-if(threat>=100)finish(false);
-if(battery===0)message.textContent="YOUR FLASHLIGHT IS DEAD...";
-update();
-},1300);
+addEventListener('resize',resize);
+resize();
+
+const map=[
+"###############",
+"#.............#",
+"#..##.....##..#",
+"#.............#",
+"#.####...####.#",
+"#.............#",
+"#...##...##...#",
+"#.............#",
+"#.###.....###.#",
+"#.............#",
+"#...##...##...#",
+"#.............#",
+"#..##.....##..#",
+"#.............#",
+"###############"
+];
+
+const player={x:1.5,y:1.5,a:0};
+const monster={x:13.5,y:1.5,stun:0,step:0};
+const keys=[
+{x:3.5,y:7.5,found:false},
+{x:11.5,y:7.5,found:false},
+{x:7.5,y:13.2,found:false}
+];
+const exit={x:13.1,y:13.1};
+let health=100,battery=100,keyCount=0;
+let started=false,ended=false,hidden=false;
+let flashlight=true,sprinting=false;
+let danger=0,noticeTimer=0;
+let last=0,aiTime=0;
+let held={};
+let depth=[];
+const FOV=Math.PI/3;
+const MAX=14;
+
+function wall(x,y){
+let ix=Math.floor(x),iy=Math.floor(y);
+return !map[iy]||map[iy][ix]!=="." ;
 }
-function move(){
-if(!active)return;
-hidden=false;steps++;threat+=8;
-message.textContent="You move through the dark hallway...";
-if(steps%3===0)message.textContent="You hear footsteps behind you...";
-update();
+function distance(a,b,c,d){return Math.hypot(a-c,b-d)}
+function say(t){
+$('notice').textContent=t;
+noticeTimer=2;
 }
-function hide(){
-if(!active)return;
-hidden=true;threat=Math.max(5,threat-15);
-message.textContent="You hold your breath and hide...";
-update();
+function updateHUD(){
+$('health').textContent=health;
+$('battery').textContent=Math.ceil(battery)+'%';
+$('keys').textContent=keyCount+'/3';
+$('danger').textContent=danger>75?'CRITICAL':danger>40?'HIGH':'EXTREME';
+}
+function end(win){
+if(ended)return;
+ended=true;
+$('ending').style.display='flex';
+$('endTitle').textContent=win?'YOU ESCAPED':'YOU DIED';
+$('endText').textContent=win?
+'You escaped the hospital. But something followed you out...':
+'The creature caught you in the darkness. Your last breath is gone.';
+}
+function cast(angle){
+let d=0;
+while(d<MAX){
+d+=0.025;
+let x=player.x+Math.cos(angle)*d;
+let y=player.y+Math.sin(angle)*d;
+if(wall(x,y)){
+let fx=x-Math.floor(x),fy=y-Math.floor(y);
+let edge=Math.min(fx,1-fx,fy,1-fy);
+return {d,edge};
+}
+}
+return {d:MAX,edge:0};
+}
+function move(dx,dy){
+let nx=player.x+dx,ny=player.y+dy;
+if(!wall(nx,player.y))player.x=nx;
+if(!wall(player.x,ny))player.y=ny;
+}
+function rotate(v){player.a+=v}
+function movePlayer(dt){
+let speed=sprinting?3.1:1.8;
+if(hidden)speed*=0.35;
+let f=0,s=0;
+if(held.forward)f++;
+if(held.backward)f--;
+if(held.left)s--;
+if(held.right)s++;
+let dx=(Math.cos(player.a)*f+Math.cos(player.a+Math.PI/2)*s);
+let dy=(Math.sin(player.a)*f+Math.sin(player.a+Math.PI/2)*s);
+let len=Math.hypot(dx,dy);
+if(len>0)move(dx/len*speed*dt,dy/len*speed*dt);
+}
+function monsterAI(dt){
+if(monster.stun>0){
+monster.stun-=dt;
+return;
+}
+aiTime-=dt;
+if(aiTime<=0){
+aiTime=hidden?1.8:0.65;
+let dx=player.x-monster.x,dy=player.y-monster.y;
+let candidates=[
+{x:monster.x+Math.sign(dx),y:monster.y},
+{x:monster.x,y:monster.y+Math.sign(dy)}
+];
+candidates.sort((a,b)=>
+distance(a.x,a.y,player.x,player.y)-
+distance(b.x,b.y,player.x,player.y));
+let target=candidates.find(p=>!wall(p.x,p.y));
+if(target){
+let speed=hidden?0.16:0.42;
+monster.x+=Math.sign(target.x-monster.x)*speed;
+monster.y+=Math.sign(target.y-monster.y)*speed;
+}
+}
+let d=distance(player.x,player.y,monster.x,monster.y);
+danger=Math.max(0,100-d*9);
+if(d<0.62&&!hidden){
+health-=40*dt;
+say('IT HAS FOUND YOU!');
+if(health<=0)end(false);
+}
+if(d<5&&!hidden&&noticeTimer<=0)say('FOOTSTEPS... VERY CLOSE...');
+}
+function interact(){
+if(!started||ended)return;
+for(let k of keys){
+if(!k.found&&distance(player.x,player.y,k.x,k.y)<1.15){
+k.found=true;keyCount++;
+say('KEY FOUND! '+keyCount+'/3');
+updateHUD();
+return;
+}
+}
+if(distance(player.x,player.y,exit.x,exit.y)<1.5){
+if(keyCount===3)end(true);
+else say('THE EXIT IS LOCKED. FIND ALL THREE KEYS.');
+return;
+}
+say('NOTHING HERE...');
 }
 function flash(){
-if(!active)return;
-if(battery<12){message.textContent="NOT ENOUGH BATTERY!";return}
-battery-=12;threat=Math.max(0,threat-25);
-monster.style.transform="scale(1.5)";
-message.textContent="THE LIGHT REVEALS A HORRIFYING SHADOW!";
-setTimeout(()=>monster.style.transform="scale(1)",500);
-update();
+if(!started||ended)return;
+if(battery<8){say('BATTERY EMPTY!');return}
+battery-=8;
+monster.stun=2.8;
+say('THE CREATURE SCREAMS!');
+updateHUD();
 }
-function search(){
-if(!active)return;
-hidden=false;threat+=10;
-if(Math.random()<.48&&keys<3){
-keys++;
-message.textContent="YOU FOUND A KEY! ("+keys+"/3)";
+function hide(){
+hidden=!hidden;
+say(hidden?'YOU ARE HIDING. HOLD STILL.':'YOU LEFT YOUR HIDING PLACE.');
+}
+function drawWorld(){
+let horizon=H*0.48;
+let grd=ctx.createLinearGradient(0,0,0,H);
+grd.addColorStop(0,'#090d12');
+grd.addColorStop(.48,'#252322');
+grd.addColorStop(.49,'#171311');
+grd.addColorStop(1,'#020202');
+ctx.fillStyle=grd;
+ctx.fillRect(0,0,W,H);
+
+depth.length=0;
+let rays=Math.min(280,Math.ceil(W/3));
+let step=W/rays;
+for(let i=0;i<rays;i++){
+let angle=player.a-FOV/2+(i/rays)*FOV;
+let hit=cast(angle);
+let corrected=hit.d*Math.cos(angle-player.a);
+depth[i]=corrected;
+let wallH=Math.min(H*2,H/(corrected+0.05));
+let top=horizon-wallH/2;
+let brightness=Math.max(12,160-corrected*18);
+if(!flashlight||battery<=0)brightness*=0.22;
+if(hit.edge<0.035)brightness*=0.72;
+let red=Math.floor(brightness*.78);
+let green=Math.floor(brightness*.78);
+let blue=Math.floor(brightness*.85);
+ctx.fillStyle=`rgb(${red},${green},${blue})`;
+ctx.fillRect(i*step,top,step+1,wallH);
+ctx.fillStyle='rgba(0,0,0,.22)';
+ctx.fillRect(i*step,top,step+1,wallH);
+}
+}
+function billboard(x,y,emoji,size,glow){
+let dx=x-player.x,dy=y-player.y;
+let d=Math.hypot(dx,dy);
+let angle=Math.atan2(dy,dx)-player.a;
+while(angle>Math.PI)angle-=Math.PI*2;
+while(angle<-Math.PI)angle+=Math.PI*2;
+if(Math.abs(angle)>FOV*.65||d<.2)return;
+let sx=W/2+Math.tan(angle)/(Math.tan(FOV/2))*W/2;
+let scale=Math.min(H*1.2,size*H/(d+0.2));
+let col=Math.floor((sx/W)*depth.length);
+if(depth[Math.max(0,Math.min(depth.length-1,col))]<d-.25)return;
+ctx.save();
+ctx.textAlign='center';
+ctx.textBaseline='middle';
+ctx.shadowColor=glow;
+ctx.shadowBlur=20;
+ctx.font=`${scale}px Arial`;
+ctx.fillText(emoji,sx,H*.48);
+ctx.restore();
+}
+function draw(){
+drawWorld();
+for(let k of keys)if(!k.found)billboard(k.x,k.y,'🗝️',0.32,'#ffd700');
+billboard(exit.x,exit.y,'🚪',0.6,'#cc2222');
+billboard(monster.x,monster.y,'👹',0.85,'#ff0000');
+if(flashlight&&battery>0){
+let vignette=ctx.createRadialGradient(W/2,H*.48,15,W/2,H*.48,H*.7);
+vignette.addColorStop(0,'rgba(255,255,220,0)');
+vignette.addColorStop(.45,'rgba(0,0,0,.10)');
+vignette.addColorStop(1,'rgba(0,0,0,.82)');
+ctx.fillStyle=vignette;
+ctx.fillRect(0,0,W,H);
 }else{
-message.textContent="Nothing here... Something is getting closer.";
+ctx.fillStyle='rgba(0,0,0,.68)';
+ctx.fillRect(0,0,W,H);
 }
-if(keys===3)message.textContent="ALL KEYS FOUND! FIND THE EXIT!";
-update();
 }
-function breathe(){
-if(!active)return;
-hp=Math.min(100,hp+5);
-threat=Math.max(0,threat-8);
-message.textContent="You steady your breathing...";
-update();
+function loop(time){
+let dt=Math.min((time-last)/1000,.05)||0;
+last=time;
+if(started&&!ended){
+movePlayer(dt);
+monsterAI(dt);
+if(flashlight&&battery>0)battery-=dt*1.3;
+if(battery<=0){battery=0;flashlight=false;say('YOUR FLASHLIGHT IS DEAD!');}
+if(noticeTimer>0)noticeTimer-=dt;
+updateHUD();
 }
-function runAway(){
-if(!active)return;
-hidden=false;threat+=18;
-hp-=10;
-message.textContent="YOU RUN! BUT SOMETHING SCRATCHES YOUR BACK!";
-if(hp<=0)finish(false);
-update();
+draw();
+requestAnimationFrame(loop);
 }
-function finish(win){
-active=false;clearInterval(timer);
-document.getElementById('end').style.display='flex';
-result.textContent=win?"YOU ESCAPED!":"YOU DIED";
-endingText.textContent=win?"You survived the nightmare.":"The darkness has claimed another soul.";
+requestAnimationFrame(loop);
+
+$('begin').onclick=()=>{
+started=true;
+$('start').style.display='none';
+say('FIND THE THREE KEYS. RUN!');
+};
+
+$('interact').onclick=interact;
+$('flash').onclick=()=>{
+flashlight=!flashlight;
+if(flashlight&&battery<=0){flashlight=false;say('NO BATTERY LEFT!');}
+else say(flashlight?'FLASHLIGHT ON':'FLASHLIGHT OFF');
+};
+$('hide').onclick=hide;
+$('run').ontouchstart=e=>{e.preventDefault();sprinting=true};
+$('run').ontouchend=e=>{e.preventDefault();sprinting=false};
+$('run').onmousedown=()=>sprinting=true;
+$('run').onmouseup=()=>sprinting=false;
+
+function bind(id,key){
+let el=$(id);
+el.addEventListener('pointerdown',e=>{
+e.preventDefault();
+held[key]=true;
+el.setPointerCapture(e.pointerId);
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>
+el.addEventListener(ev,e=>{held[key]=false}));
 }
-update();
+bind('forward','forward');
+bind('backward','backward');
+bind('left','left');
+bind('right','right');
+
+addEventListener('keydown',e=>{
+if(e.repeat)return;
+if(e.key==='w'||e.key==='ArrowUp')held.forward=true;
+if(e.key==='s'||e.key==='ArrowDown')held.backward=true;
+if(e.key==='a'||e.key==='ArrowLeft')held.left=true;
+if(e.key==='d'||e.key==='ArrowRight')held.right=true;
+if(e.key===' ')flash();
+if(e.key==='e')interact();
+if(e.key==='Shift')sprinting=true;
+});
+addEventListener('keyup',e=>{
+if(e.key==='w'||e.key==='ArrowUp')held.forward=false;
+if(e.key==='s'||e.key==='ArrowDown')held.backward=false;
+if(e.key==='a'||e.key==='ArrowLeft')held.left=false;
+if(e.key==='d'||e.key==='ArrowRight')held.right=false;
+if(e.key==='Shift')sprinting=false;
+});
+})();
 </script>
 </body>
 </html>
