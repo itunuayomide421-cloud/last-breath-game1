@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAST BREATH</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08090c;color:white;font-family:Arial;text-align:center;overflow:hidden}
+#game{height:100dvh;position:relative;overflow:hidden;background:radial-gradient(circle,#252b30,#050608 75%)}
+header{padding:12px;background:#000a;display:flex;justify-content:space-around;font-size:13px}
+#scene{position:absolute;inset:65px 0 100px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+#monster{font-size:100px;filter:drop-shadow(0 0 20px red);transition:transform .2s}
+#message{color:#ff6262;font-size:14px;padding:10px}
+#controls{position:absolute;bottom:10px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+button{background:#171d23;color:white;border:1px solid #a33;border-radius:12px;padding:17px 5px;font-size:14px;font-weight:bold}
+button:active{background:#822}
+#start{position:absolute;inset:0;background:#050608;z-index:5;display:flex;justify-content:center;align-items:center;flex-direction:column;padding:25px}
+h1{font-size:42px;color:#e22;text-shadow:0 0 20px red;letter-spacing:5px}
+.small{color:#aaa;line-height:1.6}
+#end{display:none;position:absolute;inset:0;background:#050608;z-index:4;align-items:center;justify-content:center;flex-direction:column}
+</style>
+</head>
+<body>
+<div id="game">
+<header>
+<span>❤️ <b id="health">100</b></span>
+<span>🔦 <b id="battery">100</b>%</span>
+<span>🗝️ <b id="keys">0</b>/3</span>
+</header>
+<div id="scene">
+<div id="monster">👁️</div>
+<h2 id="distance">SOMETHING IS WATCHING...</h2>
+<div id="message">Find 3 keys. Escape before it finds you.</div>
+</div>
+<div id="controls">
+<button onclick="move()">🏃 MOVE</button>
+<button onclick="hide()">🫥 HIDE</button>
+<button onclick="flash()">🔦 FLASH</button>
+<button onclick="search()">🔍 SEARCH</button>
+<button onclick="breathe()">🫁 BREATHE</button>
+<button onclick="runAway()">⚡ RUN!</button>
+</div>
+<div id="start">
+<h1>LAST BREATH</h1>
+<p class="small">THE DARKNESS IS HUNGRY.<br>THREE KEYS. ONE EXIT. NO SECOND CHANCE.</p>
+<button onclick="startGame()" style="background:#9b1010;padding:18px 45px">ENTER THE NIGHT</button>
+<p class="small">Use your flashlight wisely. Find the keys. Survive.</p>
+</div>
+<div id="end">
+<h1 id="result">YOU DIED</h1>
+<p id="endingText"></p>
+<button onclick="location.reload()">PLAY AGAIN</button>
+</div>
+</div>
+<script>
+let hp=100,battery=100,keys=0,threat=15,active=false,hidden=false,steps=0;
+let timer;
+function update(){
+health.textContent=hp;
+document.getElementById('battery').textContent=battery;
+document.getElementById('keys').textContent=keys;
+distance.textContent="DANGER LEVEL: "+Math.round(threat)+"%";
+}
+function startGame(){
+document.getElementById('start').style.display='none';
+active=true;
+timer=setInterval(()=>{
+if(!active)return;
+battery=Math.max(0,battery-1);
+if(!hidden)threat+=Math.random()*2;
+if(hidden)threat=Math.max(5,threat-2);
+if(threat>=100)finish(false);
+if(battery===0)message.textContent="YOUR FLASHLIGHT IS DEAD...";
+update();
+},1300);
+}
+function move(){
+if(!active)return;
+hidden=false;steps++;threat+=8;
+message.textContent="You move through the dark hallway...";
+if(steps%3===0)message.textContent="You hear footsteps behind you...";
+update();
+}
+function hide(){
+if(!active)return;
+hidden=true;threat=Math.max(5,threat-15);
+message.textContent="You hold your breath and hide...";
+update();
+}
+function flash(){
+if(!active)return;
+if(battery<12){message.textContent="NOT ENOUGH BATTERY!";return}
+battery-=12;threat=Math.max(0,threat-25);
+monster.style.transform="scale(1.5)";
+message.textContent="THE LIGHT REVEALS A HORRIFYING SHADOW!";
+setTimeout(()=>monster.style.transform="scale(1)",500);
+update();
+}
+function search(){
+if(!active)return;
+hidden=false;threat+=10;
+if(Math.random()<.48&&keys<3){
+keys++;
+message.textContent="YOU FOUND A KEY! ("+keys+"/3)";
+}else{
+message.textContent="Nothing here... Something is getting closer.";
+}
+if(keys===3)message.textContent="ALL KEYS FOUND! FIND THE EXIT!";
+update();
+}
+function breathe(){
+if(!active)return;
+hp=Math.min(100,hp+5);
+threat=Math.max(0,threat-8);
+message.textContent="You steady your breathing...";
+update();
+}
+function runAway(){
+if(!active)return;
+hidden=false;threat+=18;
+hp-=10;
+message.textContent="YOU RUN! BUT SOMETHING SCRATCHES YOUR BACK!";
+if(hp<=0)finish(false);
+update();
+}
+function finish(win){
+active=false;clearInterval(timer);
+document.getElementById('end').style.display='flex';
+result.textContent=win?"YOU ESCAPED!":"YOU DIED";
+endingText.textContent=win?"You survived the nightmare.":"The darkness has claimed another soul.";
+}
+update();
+</script>
+</body>
+</html>
